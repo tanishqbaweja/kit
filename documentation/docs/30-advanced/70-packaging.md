@@ -189,6 +189,19 @@ You should think carefully about whether or not the changes you make to your pac
 }
 ```
 
+## Tailwind CSS
+
+`svelte-package` doesn't generate a global Tailwind stylesheet from utility classes in your components. If your library relies on the consuming app to generate those styles, register the installed library as a Tailwind source. Tailwind CSS v4 doesn't scan dependencies by default. For example, add this to the consuming app's `src/app.css`:
+
+```css
+@import "tailwindcss";
+@source "../node_modules/your-library";
+```
+
+The path is relative to the stylesheet. See [Tailwind's source detection guide](https://tailwindcss.com/docs/detecting-classes-in-source-files#explicitly-registering-sources) for details.
+
+Alternatively, if you want consumers to be able to use your library without Tailwind, generate the stylesheet in a separate build step and expose it as a package [export](#Anatomy-of-a-package.json-exports). If you write the stylesheet to `dist`, generate it after running `svelte-package`, which clears the output directory by default.
+
 ## Source maps
 
 You can create so-called declaration maps (`d.ts.map` files) by setting `"declarationMap": true` in your `tsconfig.json`. This will allow editors such as VS Code to go to the original `.ts` or `.svelte` file when using features like _Go to Definition_. This means you also need to publish your source files alongside your dist folder in a way that the relative path inside the declaration files leads to a file on disk. Assuming that you have all your library code inside `src/lib` as suggested by Svelte's CLI, this is as simple as adding `src/lib` to `files` in your `package.json`:
